@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+database/app.db
+uploads/*
+!uploads/.gitkeep
+results/*
+!results/.gitkeep
+!results/processed
+results/processed/*
+!results/processed/.gitkeep
+recognition/saved_model/*.h5
+.env
+.venv/
+venv/

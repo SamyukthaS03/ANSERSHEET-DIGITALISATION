@@ -1,0 +1,28 @@
+# Core backend
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+pydantic>=2.6
+
+# Image preprocessing
+opencv-python-headless>=4.9
+numpy>=1.26,<2.0
+Pillow>=10.0
+
+# OCR (full answer-sheet text extraction)
+pytesseract>=0.3.10
+# NOTE: pytesseract is a wrapper - you must ALSO install the Tesseract
+# OCR *binary* on your OS. See README "Installation" section.
+
+# Semantic evaluation - tiered, install what you can:
+scikit-learn>=1.4       # tier 2 fallback (TF-IDF) - lightweight, always try to install this
+sentence-transformers>=2.7   # tier 1 (best quality) - optional, larger download
+# If sentence-transformers fails to install (e.g. no internet / low disk),
+# the app automatically falls back to scikit-learn, then to Python's
+# built-in difflib as a last resort. Nothing else needs to change.
+
+# Handwritten character/numeral recognition model training (optional)
+tensorflow>=2.15
+# Only required if you run recognition/train_model.py to train the
+# MNIST CNN. The app runs fine without it (uses a placeholder fallback
+# in the "isolated character recognition" demo panel).

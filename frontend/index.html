@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AnswerScript &mdash; Handwritten Answer Sheet Digitisation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">A</span>
+      <div class="brand-text">
+        <strong>AnswerScript</strong>
+        <small>Digitisation Engine</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard">
+        <span class="nav-num">01</span> Dashboard
+      </button>
+      <button class="nav-item" data-view="upload">
+        <span class="nav-num">02</span> Upload Sheet
+      </button>
+      <button class="nav-item" data-view="questions">
+        <span class="nav-num">03</span> Questions &amp; Key
+      </button>
+      <button class="nav-item" data-view="review">
+        <span class="nav-num">04</span> Teacher Review
+      </button>
+      <button class="nav-item" data-view="results">
+        <span class="nav-num">05</span> Final Results
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="demo-btn" class="btn btn-ghost btn-block">Run Offline Demo</button>
+      <p class="hint">Loads a sample sheet + questions and runs the full pipeline &mdash; no internet or API key needed.</p>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <h1 id="view-title">Dashboard</h1>
+        <p id="view-subtitle" class="muted">Overview of uploaded answer sheets</p>
+      </div>
+      <div class="topbar-right">
+        <div class="sheet-picker">
+          <label for="active-sheet">Active sheet</label>
+          <select id="active-sheet"><option value="">&mdash; none selected &mdash;</option></select>
+        </div>
+      </div>
+    </header>
+
+    <div id="banner" class="banner hidden"></div>
+
+    <!-- ============ DASHBOARD VIEW ============ -->
+    <section id="view-dashboard" class="view">
+      <div class="cards">
+        <div class="stat-card">
+          <span class="stat-label">Answer sheets</span>
+          <span class="stat-value" id="stat-sheets">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Evaluated</span>
+          <span class="stat-value" id="stat-evaluated">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Pending teacher review</span>
+          <span class="stat-value" id="stat-pending">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Students</span>
+          <span class="stat-value" id="stat-students">0</span>
+        </div>
+      </div>
+
+      <h2 class="section-title">Answer sheets</h2>
+      <table class="data-table">
+        <thead>
+          <tr><th>ID</th><th>Student</th><th>File</th><th>Status</th><th>Uploaded</th></tr>
+        </thead>
+        <tbody id="sheets-table-body"><tr><td colspan="5" class="muted">No answer sheets yet. Upload one or run the offline demo.</td></tr></tbody>
+      </table>
+    </section>
+
+    <!-- ============ UPLOAD VIEW ============ -->
+    <section id="view-upload" class="view hidden">
+      <div class="grid-2">
+        <div class="panel">
+          <h3>1. Student details</h3>
+          <label>Name</label>
+          <input id="student-name" type="text" placeholder="e.g. Ananya Rajan" />
+          <label>Register number</label>
+          <input id="student-reg" type="text" placeholder="e.g. 21CS045" />
+          <label>Class / Section</label>
+          <input id="student-class" type="text" placeholder="e.g. 10-A" />
+          <button id="save-student-btn" class="btn btn-secondary">Save student</button>
+          <p id="student-status" class="muted small"></p>
+
+          <h3 class="mt">2. Upload answer sheet</h3>
+          <div id="dropzone" class="dropzone">
+            <p><strong>Click to choose</strong> or drag a file here</p>
+            <p class="muted small">JPG, PNG or PDF</p>
+            <input id="file-input" type="file" accept=".jpg,.jpeg,.png,.pdf" hidden />
+          </div>
+          <p id="file-name" class="muted small"></p>
+          <button id="upload-btn" class="btn btn-primary btn-block" disabled>Upload answer sheet</button>
+        </div>
+
+        <div class="panel">
+          <h3>3. Process answer sheet</h3>
+          <ol class="pipeline-steps">
+            <li id="step-preprocess" data-step="preprocess"><span class="dot"></span> Preprocess image <button class="btn btn-tiny run-step" data-action="preprocess">Run</button></li>
+            <li id="step-ocr" data-step="ocr"><span class="dot"></span> OCR / text extraction <button class="btn btn-tiny run-step" data-action="ocr">Run</button></li>
+            <li id="step-chars" data-step="chars"><span class="dot"></span> Isolated character/numeral recognition (demo) <button class="btn btn-tiny run-step" data-action="chars">Run</button></li>
+          </ol>
+          <div id="processing-status" class="muted small"></div>
+
+          <div class="before-after">
+            <div>
+              <span class="label-chip">Original</span>
+              <img id="img-original" class="preview-img" alt="Original scan will appear here" />
+            </div>
+            <div>
+              <span class="label-chip">Preprocessed</span>
+              <img id="img-processed" class="preview-img" alt="Preprocessed image will appear here" />
+            </div>
+          </div>
+
+          <h4>Raw OCR text</h4>
+          <pre id="ocr-output" class="code-block">Run OCR to see extracted text here.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ QUESTIONS VIEW ============ -->
+    <section id="view-questions" class="view hidden">
+      <div class="panel">
+        <h3>Add a question + expected answer</h3>
+        <div class="q-form">
+          <input id="q-number" type="number" min="1" placeholder="Q. No." />
+          <input id="q-text" type="text" placeholder="Question text" />
+          <textarea id="q-expected" placeholder="Expected / model answer"></textarea>
+          <input id="q-marks" type="number" min="0" step="0.5" placeholder="Max marks" />
+          <button id="add-question-btn" class="btn btn-primary">Add question</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">Questions for this sheet</h2>
+      <div id="questions-list" class="question-cards"><p class="muted">No questions added yet.</p></div>
+
+      <button id="evaluate-btn" class="btn btn-primary mt">Run AI evaluation on all answers</button>
+    </section>
+
+    <!-- ============ REVIEW VIEW ============ -->
+    <section id="view-review" class="view hidden">
+      <h2 class="section-title">Question-wise AI suggestions</h2>
+      <p class="muted">The teacher's decision always overrides the AI suggestion.</p>
+      <div id="review-list" class="review-list"><p class="muted">Run evaluation first (Questions tab) to see AI suggestions here.</p></div>
+    </section>
+
+    <!-- ============ RESULTS VIEW ============ -->
+    <section id="view-results" class="view hidden">
+      <div class="panel result-summary" id="result-summary">
+        <p class="muted">Select a sheet and complete evaluation to see final results.</p>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Q.No</th><th>Question</th><th>Max</th><th>AI Suggested</th><th>Final Mark</th><th>Status</th></tr>
+        </thead>
+        <tbody id="results-table-body"></tbody>
+      </table>
+      <button id="export-btn" class="btn btn-secondary mt">Export CSV</button>
+    </section>
+
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
